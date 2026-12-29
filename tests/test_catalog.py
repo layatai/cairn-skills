@@ -127,6 +127,46 @@ metadata: {{category: on, version: '1.0'}}''')
 
 
 class GenerationTests(CatalogFixture):
+    def write_tagged_skill(self):
+        self.write_skill(fields='''name: sample
+description: A useful skill.
+metadata:
+  category: legacy
+  cairn-category: planning
+  cairn-tags: ", goals, , metrics , planning,"''')
+
+    def test_json_uses_cairn_category_and_splits_tags(self):
+        self.write_tagged_skill()
+        self.assertEqual(self.run_catalog('generate'), (0, ''))
+        skill, = json.loads(self.index.read_text(encoding='utf-8'))['skills']
+        self.assertEqual((skill.get('category'), skill.get('tags')),
+                         ('planning', ['goals', 'metrics', 'planning']))
+
+    def test_readme_displays_cairn_category_and_tags(self):
+        self.write_tagged_skill()
+        self.assertEqual(self.run_catalog('generate'), (0, ''))
+        text = self.readme.read_text(encoding='utf-8')
+        self.assertIn('| planning | goals, metrics, planning |', text)
+
+    def test_legacy_category_is_preserved_but_does_not_categorize_skill(self):
+        self.write_skill(fields='name: sample\ndescription: A useful skill.\nmetadata: {category: legacy}')
+        self.assertEqual(self.run_catalog('generate'), (0, ''))
+        skill, = json.loads(self.index.read_text(encoding='utf-8'))['skills']
+        self.assertEqual(skill['metadata'], {'category': 'legacy'})
+        self.assertNotIn('legacy', self.readme.read_text(encoding='utf-8'))
+        self.assertEqual((skill['category'], skill['tags']), (None, []))
+
+    def test_readme_groups_by_category_then_sorts_by_name(self):
+        self.write_skill('a-uncategorized')
+        for name, category in [('b-planning', 'planning'), ('c-git', 'git'), ('d-planning', 'planning')]:
+            self.write_skill(name, f'name: {name}\ndescription: A useful skill.\n'
+                                   f'metadata: {{cairn-category: {category}}}')
+        self.assertEqual(self.run_catalog('generate'), (0, ''))
+        text = self.readme.read_text(encoding='utf-8')
+        self.assertEqual([line.split('[', 1)[1].split(']', 1)[0] for line in text.splitlines()
+                          if line.startswith('| [')],
+                         ['c-git', 'b-planning', 'd-planning', 'a-uncategorized'])
+
     def test_generate_discovers_and_sorts_skills_and_is_repeatable(self):
         for name in ('project-goals', 'empirical-research', 'design-principles'):
             self.write_skill(name)
@@ -154,16 +194,16 @@ description: |-
 compatibility: Git and Python
 metadata:
   agents: Codex, Claude Code
-  category: Workflow''')
+  cairn-category: workflow''')
         self.assertEqual(self.run_catalog('generate'), (0, ''))
         text = self.readme.read_text(encoding='utf-8')
         self.assertTrue(text.startswith('# Catalog\n\n<!-- catalog:start -->\n'))
         self.assertTrue(text.endswith('<!-- catalog:end -->\n\nKeep me.\n'))
         self.assertNotIn('old table', text)
-        self.assertIn('| Skill | What it does | Requirements | Agents | Category | Install |', text)
+        self.assertIn('| Skill | What it does | Requirements | Agents | Category | Tags | Install |', text)
         self.assertIn(r'| [sample](skills/sample/SKILL.md) | Analyze A \| B &lt;sup&gt; '
                       r'then use \[notes\] and \`tools\`. | Git and Python | Codex, Claude Code '
-                      r'| Workflow | `npx skills add layatai/cairn-skills -g --skill sample` |', text)
+                      r'| workflow | — | `npx skills add layatai/cairn-skills -g --skill sample` |', text)
 
     def test_readme_requires_exactly_one_ordered_marker_pair(self):
         for text in ('# README\n', '<!-- catalog:end -->\n<!-- catalog:start -->\n',
