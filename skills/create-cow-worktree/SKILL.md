@@ -1,6 +1,11 @@
 ---
 name: create-cow-worktree
 description: Create isolated Git worktrees using filesystem copy-on-write when supported, with verified contents and ordinary Git fallback. Use before creating a worktree for implementation, review, testing, or parallel agent work, or when asked to reduce duplicated worktree data. Supports macOS and Linux clone backends and ordinary Git creation on other platforms.
+license: MIT
+compatibility: Python 3.9+ and Git on PATH. Native cloning requires a supported macOS or Linux filesystem; other environments can use ordinary Git.
+metadata:
+  agents: Codex, Claude Code
+  category: Git
 ---
 
 # Create CoW Worktree
