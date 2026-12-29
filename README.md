@@ -12,9 +12,9 @@ This opens the interactive picker for skills, target agents, and install scope. 
 
 <!-- catalog:start -->
 
-| Skill | What it does | Requirements | Agents | Category | Install |
-| --- | --- | --- | --- | --- | --- |
-| [create-cow-worktree](skills/create-cow-worktree/SKILL.md) | Create isolated Git worktrees using filesystem copy-on-write when supported, with verified contents and ordinary Git fallback. Use before creating a worktree for implementation, review, testing, or parallel agent work, or when asked to reduce duplicated worktree data. Supports macOS and Linux clone backends and ordinary Git creation on other platforms. | Python 3.9+ and Git on PATH. Native cloning requires a supported macOS or Linux filesystem; other environments can use ordinary Git. | Codex, Claude Code | Git | `npx skills add layatai/cairn-skills -g --skill create-cow-worktree` |
+| Skill | What it does | Requirements | Agents | Category | Tags | Install |
+| --- | --- | --- | --- | --- | --- | --- |
+| [create-cow-worktree](skills/create-cow-worktree/SKILL.md) | Create isolated Git worktrees using filesystem copy-on-write when supported, with verified contents and ordinary Git fallback. Use before creating a worktree for implementation, review, testing, or parallel agent work, or when asked to reduce duplicated worktree data. Supports macOS and Linux clone backends and ordinary Git creation on other platforms. | Python 3.9+ and Git on PATH. Native cloning requires a supported macOS or Linux filesystem; other environments can use ordinary Git. | Codex, Claude Code | git | git, worktree, disk | `npx skills add layatai/cairn-skills -g --skill create-cow-worktree` |
 
 <!-- catalog:end -->
 
@@ -102,7 +102,7 @@ Set `COW_REQUIRE_REAL=1` when testing on a filesystem that must support clones; 
 
 ## Contributing
 
-Add each skill under `skills/<name>/SKILL.md` with [Agent Skills frontmatter](https://agentskills.io/specification). The catalog discovers new folders automatically. Use `compatibility` for requirements and, optionally, `metadata.agents` and `metadata.category` for the table. Metadata keys and values must be strings; quote values that YAML would otherwise parse as numbers or booleans.
+Add each skill under `skills/<name>/SKILL.md` with [Agent Skills frontmatter](https://agentskills.io/specification). The catalog discovers new folders automatically. Use `compatibility` for requirements and `metadata.agents` for supported agents. Use `metadata.cairn-category` for a lowercase category ID (for example, `git` or `planning`) and `metadata.cairn-tags` for comma-separated tags (for example, `git,worktree,disk`). The table groups skills by category, with uncategorized skills last. Metadata keys and values must be strings; quote values that YAML would otherwise parse as numbers or booleans.
 
 For MIT-licensed skills, use `license: MIT` and include a copy of the root [LICENSE](LICENSE) in the skill folder so it travels with a standalone install. The validator checks the frontmatter schema, not the presence of the license copy.
 

@@ -17,7 +17,7 @@ END = '<!-- catalog:end -->'
 FIELDS = {'name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools'}
 SKILL_NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
 MARKDOWN_ESCAPES = str.maketrans({char: '\\' + char for char in '\\|`*_[]~'})
-HEADERS = ('Skill', 'What it does', 'Requirements', 'Agents', 'Category', 'Install')
+HEADERS = ('Skill', 'What it does', 'Requirements', 'Agents', 'Category', 'Tags', 'Install')
 
 
 class CatalogError(ValueError):
@@ -85,8 +85,12 @@ def collect_skills(root):
         name = fields['name']
         if name in skills:
             raise CatalogError(f'{relative}: duplicate skill name {name!r} (also {skills[name]["path"]})')
+        metadata = fields.get('metadata', {})
+        tags = map(str.strip, metadata.get('cairn-tags', '').split(','))
         skills[name] = {
             **fields,
+            'category': metadata.get('cairn-category', '').strip() or None,
+            'tags': [tag for tag in tags if tag],
             'path': relative,
             'install': f'npx skills add {SOURCE} -g --skill {name}',
         }
@@ -107,14 +111,16 @@ def render_table(skills):
         return '| ' + ' | '.join(cells) + ' |\n'
 
     table = [row(HEADERS), row(['---'] * len(HEADERS))]
-    for skill in skills:
+    grouped = sorted(skills, key=lambda skill: (skill['category'] is None, skill['category'], skill['name']))
+    for skill in grouped:
         metadata = skill.get('metadata', {})
         table.append(row((
             f'[{skill["name"]}]({skill["path"]})',
             markdown_cell(skill['description']),
             markdown_cell(skill.get('compatibility', '')),
             markdown_cell(metadata.get('agents', '')),
-            markdown_cell(metadata.get('category', '')),
+            markdown_cell(skill['category'] or ''),
+            markdown_cell(', '.join(skill['tags'])),
             f'`{skill["install"]}`',
         )))
     return ''.join(table)

@@ -5,7 +5,8 @@ license: MIT
 compatibility: Python 3.9+ and Git on PATH. Native cloning requires a supported macOS or Linux filesystem; other environments can use ordinary Git.
 metadata:
   agents: Codex, Claude Code
-  category: Git
+  cairn-category: git
+  cairn-tags: git,worktree,disk
 ---
 
 # Create CoW Worktree

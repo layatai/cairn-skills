@@ -1,16 +1,23 @@
 {
   "skills": [
     {
+      "category": "git",
       "compatibility": "Python 3.9+ and Git on PATH. Native cloning requires a supported macOS or Linux filesystem; other environments can use ordinary Git.",
       "description": "Create isolated Git worktrees using filesystem copy-on-write when supported, with verified contents and ordinary Git fallback. Use before creating a worktree for implementation, review, testing, or parallel agent work, or when asked to reduce duplicated worktree data. Supports macOS and Linux clone backends and ordinary Git creation on other platforms.",
       "install": "npx skills add layatai/cairn-skills -g --skill create-cow-worktree",
       "license": "MIT",
       "metadata": {
         "agents": "Codex, Claude Code",
-        "category": "Git"
+        "cairn-category": "git",
+        "cairn-tags": "git,worktree,disk"
       },
       "name": "create-cow-worktree",
-      "path": "skills/create-cow-worktree/SKILL.md"
+      "path": "skills/create-cow-worktree/SKILL.md",
+      "tags": [
+        "git",
+        "worktree",
+        "disk"
+      ]
     }
   ]
 }
