@@ -1,0 +1,45 @@
+{
+  "skills": [
+    {
+      "category": "git",
+      "compatibility": "Python 3.9+ and Git on PATH. Native cloning requires a supported macOS or Linux filesystem; other environments can use ordinary Git.",
+      "containsScripts": true,
+      "description": "Create isolated Git worktrees using filesystem copy-on-write when supported, with verified contents and ordinary Git fallback. Use before creating a worktree for implementation, review, testing, or parallel agent work, or when asked to reduce duplicated worktree data. Supports macOS and Linux clone backends and ordinary Git creation on other platforms.",
+      "install": "npx skills add layatai/cairn-skills -g --skill create-cow-worktree",
+      "license": "MIT",
+      "metadata": {
+        "agents": "Codex, Claude Code",
+        "cairn-category": "git",
+        "cairn-tags": "git,worktree,disk"
+      },
+      "name": "create-cow-worktree",
+      "path": "skills/create-cow-worktree/SKILL.md",
+      "tags": [
+        "git",
+        "worktree",
+        "disk"
+      ]
+    },
+    {
+      "category": "devices",
+      "compatibility": "LG webOS TV and authorized access for diagnosis. Root-only changes require an already-rooted TV with Homebrew Channel and SSH.",
+      "containsScripts": false,
+      "description": "Diagnose and conservatively optimize LG webOS TVs for responsiveness, startup speed, and privacy. Measure first, preserve features, and use backups, scoped approval, and rollback before making changes.",
+      "install": "npx skills add layatai/lg-tv-optimize -g --skill lg-tv-optimize",
+      "license": "MIT",
+      "metadata": {
+        "cairn-category": "devices",
+        "cairn-tags": "lg,webos,tv"
+      },
+      "name": "lg-tv-optimize",
+      "path": "SKILL.md",
+      "ref": "747d1ea65b13b5354fce03e679c527dce5fa96d1",
+      "repository": "layatai/lg-tv-optimize",
+      "tags": [
+        "lg",
+        "webos",
+        "tv"
+      ]
+    }
+  ]
+}

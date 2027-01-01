@@ -1,0 +1,20 @@
+<article class="skill" data-skill="$name" data-repository="$repository" data-category="$category" data-agents="$agent_ids" data-tags="$tag_data" data-scripts="$scripts" aria-labelledby="skill-$name">
+  <div class="skill-head">
+    <div class="badges">$badges</div>
+    <h3 id="skill-$name">$name</h3>
+    <label class="pick" data-interactive hidden>
+      <input type="checkbox" name="skill" value="$name" aria-label="Select $name">
+      <span aria-hidden="true">Select</span>
+    </label>
+  </div>
+  <p class="description">$description</p>
+  <dl class="facts">$facts</dl>
+  <ul class="tags" aria-label="Tags">$tags</ul>
+  <div class="skill-actions">
+    <code data-skill-command data-base="$base_command">$command</code>
+    <div class="skill-links">
+      <a class="skill-source" href="$url" aria-label="Read SKILL.md for $name on GitHub">SKILL.md <span aria-hidden="true">↗</span></a>
+      <button class="text-button" type="button" data-copy-skill data-interactive hidden>Copy command</button>
+    </div>
+  </div>
+</article>
