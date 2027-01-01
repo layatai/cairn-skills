@@ -16,6 +16,9 @@ START = '<!-- catalog:start -->'
 END = '<!-- catalog:end -->'
 FIELDS = {'name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools'}
 SKILL_NAME = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
+REPOSITORY = re.compile(r'[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*')
+PATH_PART = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.-]*')
+COMMIT = re.compile(r'[a-f0-9]{40}')
 MARKDOWN_ESCAPES = str.maketrans({char: '\\' + char for char in '\\|`*_[]~'})
 HEADERS = ('Skill', 'What it does', 'Requirements', 'Agents', 'Category', 'Tags', 'Install')
 
@@ -43,6 +46,27 @@ def read_frontmatter(path):
     return fields
 
 
+def valid_name(name):
+    return isinstance(name, str) and len(name) <= 64 and SKILL_NAME.fullmatch(name) is not None
+
+
+def github_source(skill):
+    """Only GitHub coordinates with safe path and command tokens, not arbitrary URLs."""
+    name = skill.get('name')
+    repository = skill.get('repository', SOURCE)
+    ref = skill.get('ref', 'master')
+    path = skill.get('path')
+    if not (
+        valid_name(name)
+        and isinstance(repository, str) and REPOSITORY.fullmatch(repository)
+        and isinstance(ref, str) and (COMMIT.fullmatch(ref) or (repository == SOURCE and ref == 'master'))
+        and isinstance(path, str) and path.split('/')[-1] == 'SKILL.md'
+        and all(PATH_PART.fullmatch(part) for part in path.split('/'))
+    ):
+        raise CatalogError(f'invalid GitHub source for skill {name!r}')
+    return f'https://github.com/{repository}/blob/{ref}/{path}'
+
+
 def validate_fields(fields):
     for field in fields:
         if field not in FIELDS:
@@ -52,7 +76,7 @@ def validate_fields(fields):
             raise CatalogError(f'missing required frontmatter field {field!r}')
 
     name = fields['name']
-    if not isinstance(name, str) or len(name) > 64 or not SKILL_NAME.fullmatch(name):
+    if not valid_name(name):
         raise CatalogError("field 'name' must be 1–64 lowercase letters/digits separated by single hyphens")
     for field, limit in (('description', 1024), ('compatibility', 500)):
         if field in fields:
@@ -70,6 +94,40 @@ def validate_fields(fields):
             raise CatalogError("field 'metadata' must be a mapping from strings to strings")
 
 
+def catalog_entry(fields, **source):
+    metadata = fields.get('metadata', {})
+    tags = map(str.strip, metadata.get('cairn-tags', '').split(','))
+    return {
+        **fields,
+        **source,
+        'category': metadata.get('cairn-category', '').strip() or None,
+        'tags': [tag for tag in tags if tag],
+        'install': f'npx skills add {source.get("repository", SOURCE)} -g --skill {fields["name"]}',
+    }
+
+
+def external_entries(root):
+    config = root / 'catalog/external.json'
+    if not config.is_file():
+        return
+    source_keys = {'repository', 'ref', 'path', 'containsScripts'}
+    try:
+        entries = json.loads(config.read_text(encoding='utf-8'))
+        if not isinstance(entries, list):
+            raise CatalogError('expected a list of external skills')
+        for entry in entries:
+            if not isinstance(entry, dict) or not source_keys <= entry.keys() or entry['repository'] == SOURCE:
+                raise CatalogError('external entry needs its own repository, ref, path, and containsScripts flag')
+            if not isinstance(entry['containsScripts'], bool):
+                raise CatalogError('containsScripts must be a boolean')
+            fields = {key: value for key, value in entry.items() if key not in source_keys}
+            validate_fields(fields)
+            github_source(entry)
+            yield catalog_entry(fields, **{key: entry[key] for key in source_keys})
+    except ValueError as exc:
+        raise CatalogError(f'{config.relative_to(root)}: {exc}') from exc
+
+
 def collect_skills(root):
     skills = {}
     for directory in sorted((root / 'skills').iterdir()):
@@ -85,20 +143,20 @@ def collect_skills(root):
         name = fields['name']
         if name in skills:
             raise CatalogError(f'{relative}: duplicate skill name {name!r} (also {skills[name]["path"]})')
-        metadata = fields.get('metadata', {})
-        tags = map(str.strip, metadata.get('cairn-tags', '').split(','))
-        skills[name] = {
-            **fields,
-            'category': metadata.get('cairn-category', '').strip() or None,
-            'tags': [tag for tag in tags if tag],
-            'path': relative,
-            'install': f'npx skills add {SOURCE} -g --skill {name}',
-        }
+        skills[name] = catalog_entry(
+            fields, path=relative,
+            containsScripts=any(path.is_file() for path in (directory / 'scripts').rglob('*')),
+        )
 
     for name, skill in skills.items():
         directory = Path(skill['path']).parent.name
         if name != directory:
             raise CatalogError(f'{skill["path"]}: name {name!r} must match directory name {directory!r}')
+    for skill in external_entries(root):
+        name = skill['name']
+        if name in skills:
+            raise CatalogError(f'catalog/external.json: duplicate skill name {name!r}')
+        skills[name] = skill
     return [skills[name] for name in sorted(skills)]
 
 
@@ -114,8 +172,10 @@ def render_table(skills):
     grouped = sorted(skills, key=lambda skill: (skill['category'] is None, skill['category'], skill['name']))
     for skill in grouped:
         metadata = skill.get('metadata', {})
+        external = 'repository' in skill
+        link = github_source(skill) if external else skill['path']
         table.append(row((
-            f'[{skill["name"]}]({skill["path"]})',
+            f'[{skill["name"]}]({link})' + (' (external)' if external else ''),
             markdown_cell(skill['description']),
             markdown_cell(skill.get('compatibility', '')),
             markdown_cell(metadata.get('agents', '')),
