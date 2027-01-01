@@ -75,7 +75,8 @@ class CatalogBrowserTests(unittest.TestCase):
         finally:
             self.page.remove_listener('response', record)
         for file in ('styles.css', 'catalog.js'):
-            self.assertIn((self.url + file, 200), assets)
+            self.assertTrue(any(url == self.url + file and status in (200, 304)
+                                for url, status in assets), assets)
 
     def assert_visible_skills(self, *names):
         visible = self.page.locator('[data-skill]:visible')
@@ -113,6 +114,10 @@ class CatalogBrowserTests(unittest.TestCase):
         self.page.locator('#scripts').select_option('without')
         self.assert_visible_skills(*(skill['name'] for skill in SKILLS if not skill['containsScripts']))
 
+    def wait_for_clipboard(self, text):
+        self.page.wait_for_function('async (text) => (await navigator.clipboard.readText()) === text',
+                                    arg=text, timeout=5000)
+
     def test_mixed_selection_copies_one_command_per_repo_and_survives_filtering(self):
         self.select(LOCAL)
         self.page.get_by_role('searchbox').fill('responsiveness')
@@ -121,7 +126,7 @@ class CatalogBrowserTests(unittest.TestCase):
                     f'npx skills add layatai/lg-tv-optimize --skill {EXTERNAL} -g')
         expect(self.page.locator('#install-command')).to_have_value(expected)
         self.page.get_by_role('button', name='Copy commands').click()
-        self.assertEqual(self.page.evaluate('navigator.clipboard.readText()'), expected)
+        self.wait_for_clipboard(expected)
         expect(self.page.get_by_role('status').filter(has_text='Commands copied')).to_be_visible()
 
     def test_copy_link_restores_scope_skills_and_agents_and_ignores_unknown_values(self):
@@ -135,6 +140,7 @@ class CatalogBrowserTests(unittest.TestCase):
         expect(self.page.locator(f'[data-skill="{LOCAL}"] code[data-skill-command]')).to_have_text(
             f'npx skills add layatai/cairn-skills --skill {LOCAL}')
         self.page.get_by_role('button', name='Copy link').click()
+        self.wait_for_clipboard(self.page.url)
         link = self.page.evaluate('navigator.clipboard.readText()')
         self.assertTrue(link.startswith(self.url + '?'))
         params = parse_qs(urlsplit(link).query)
@@ -153,10 +159,10 @@ class CatalogBrowserTests(unittest.TestCase):
         copy = card.get_by_role('button', name='Copy command')
         self.page.get_by_role('radio', name='Global').click()
         base = f'npx skills add layatai/lg-tv-optimize --skill {EXTERNAL}'
-        self.assertEqual(self.page.evaluate('navigator.clipboard.readText()'), base + ' -g')
+        self.wait_for_clipboard(base + ' -g')
         self.page.get_by_role('radio', name='Project').check()
         copy.click()
-        self.assertEqual(self.page.evaluate('navigator.clipboard.readText()'), base)
+        self.wait_for_clipboard(base)
 
     def test_mobile_has_no_horizontal_overflow_even_with_commands(self):
         self.page.set_viewport_size({'width': 390, 'height': 844})

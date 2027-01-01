@@ -1,0 +1,16 @@
+[
+  {
+    "name": "lg-tv-optimize",
+    "description": "Diagnose and conservatively optimize LG webOS TVs for responsiveness, startup speed, and privacy. Measure first, preserve features, and use backups, scoped approval, and rollback before making changes.",
+    "license": "MIT",
+    "compatibility": "LG webOS TV and authorized access for diagnosis. Root-only changes require an already-rooted TV with Homebrew Channel and SSH.",
+    "metadata": {
+      "cairn-category": "devices",
+      "cairn-tags": "lg,webos,tv"
+    },
+    "repository": "layatai/lg-tv-optimize",
+    "ref": "747d1ea65b13b5354fce03e679c527dce5fa96d1",
+    "path": "SKILL.md",
+    "containsScripts": false
+  }
+]

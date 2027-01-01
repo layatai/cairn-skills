@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse reusable agent skills and build an install command for your setup.">
+  <title>Cairn Skills — Agent skill catalog</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./catalog.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#catalog">Skip to catalog</a>
+  <header class="masthead">
+    <div class="frame">
+      <div class="topbar">
+        <a class="brand" href="./" aria-label="Cairn Skills home">
+          <img src="./favicon.svg" alt="" width="32" height="32">
+          <span>Cairn Skills</span>
+        </a>
+        <a class="repo-link" href="https://github.com/layatai/cairn-skills">View on GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> Open-source agent skill catalog</p>
+          <h1>Skills for the work<br class="hero-break"> you do with agents.</h1>
+          <p class="lede">Find a skill, read what it does, and build an install command for the agents you use.</p>
+          <a class="hero-link" href="#catalog">Explore the catalog <span aria-hidden="true">↓</span></a>
+        </div>
+        <svg class="contours" viewBox="0 0 500 315" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="1.1">
+            <path d="M7 277C41 201 40 156 112 130c66-23 66-95 154-113 89-16 96 36 163 40 33 2 55-7 74-11"/>
+            <path d="M17 291c37-71 40-122 110-144 72-23 68-90 153-106 83-15 93 36 154 39 25 1 46-5 65-10"/>
+            <path d="M30 306c44-68 39-117 111-142 73-25 74-86 151-99 79-13 91 37 152 37 24 0 41-3 57-7"/>
+            <path d="M44 318c51-67 41-113 111-137 72-25 75-81 148-92 74-12 92 35 151 35 18 0 32 0 47-4"/>
+            <path d="M62 327c54-61 42-102 111-129 69-27 80-77 143-85 71-8 93 33 151 33 16 0 25 0 34-1"/>
+            <path d="M83 333c48-54 42-89 105-115 69-28 80-73 141-81 61-8 91 32 143 32 10 0 20 0 29-1"/>
+            <path d="M104 336c45-49 45-78 103-102 65-27 83-68 134-73 56-6 87 29 140 30l18 1"/>
+            <path d="M126 339c42-44 47-66 100-88 59-25 84-62 128-66 48-4 82 27 136 29h10"/>
+            <path d="M148 342c42-39 49-54 100-76 50-21 82-56 118-57 45-2 82 27 134 29"/>
+            <path d="M177 344c41-33 54-42 92-60 47-22 82-51 113-49 41 1 76 25 117 27"/>
+            <path d="M204 345c43-27 54-33 89-48 44-20 76-39 100-36 43 5 71 24 108 26"/>
+          </g>
+          <path d="m299 206 18-15 41 2 21 19-12 17-58 4-21-11z" class="stone stone-base"/>
+          <path d="m307 179 19-13 25 1 13 16-11 12-37-2-14-7z" class="stone stone-middle"/>
+          <path d="m322 152 10-16 11 2 11 12-5 16-23 1-8-8z" class="stone stone-top"/>
+          <circle cx="323" cy="104" r="3" fill="currentColor"/>
+          <path d="M323 91v-7m0 40v-7m-13-13h-7m40 0h-7" stroke="currentColor"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <main class="frame main" id="catalog" tabindex="-1">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">The collection</p>
+        <h2>Browse skills</h2>
+      </div>
+      <a id="install-jump" class="jump" href="#install" data-interactive hidden>Install builder <span aria-hidden="true">↘</span></a>
+    </div>
+
+    <div class="workspace">
+      <section class="library" aria-label="Skills">
+        <form id="filters" class="filters" data-interactive hidden>
+          <label class="filter search">Search skills
+            <input type="search" id="search" placeholder="Search by name or description" autocomplete="off">
+          </label>
+          <div class="facets">
+            <label class="filter">Category <select id="category">$category_options</select></label>
+            <label class="filter">Tag <select id="tag">$tag_options</select></label>
+            <label class="filter">Agent <select id="agent-filter" aria-describedby="agent-filter-help">$agent_options</select></label>
+            <label class="filter">Scripts <select id="scripts">
+              <option value="">Any skill</option>
+              <option value="with">Contains scripts</option>
+              <option value="without">No scripts</option>
+            </select></label>
+          </div>
+          <p id="agent-filter-help" class="sr-only">Matches agents listed in skill metadata. Unlisted agents may still work.</p>
+        </form>
+        <div class="results">
+          <p id="visible-count" role="status">$skill_count skills</p>
+          <button class="text-button" id="clear-filters" type="button" data-interactive hidden>Clear filters</button>
+        </div>
+        <p id="empty-results" class="empty" hidden>No matching skills. Try another search or clear the filters.</p>
+        <noscript><p class="empty">Turn on JavaScript to filter skills and build a shared selection. The global commands below still work.</p></noscript>
+        <div class="cards">
+          $cards
+        </div>
+      </section>
+
+      <section class="builder" id="install" aria-labelledby="builder-title" tabindex="-1" data-interactive hidden>
+        <p class="eyebrow">Your setup</p>
+        <h2 id="builder-title">Install builder</h2>
+        <p class="builder-intro">Select the skills you want, then copy and run the commands in your terminal.</p>
+        <div class="selection-heading">
+          <p id="selection-count" role="status">0 skills selected</p>
+          <button id="clear-selection" class="text-button" type="button" disabled>Clear selection</button>
+        </div>
+        <ul id="selected-skills" class="tags selection" hidden></ul>
+        <fieldset>
+          <legend>Install scope</legend>
+          <div id="scope" class="choices">
+            <label class="choice"><input type="radio" name="scope" value="global" checked> Global</label>
+            <label class="choice"><input type="radio" name="scope" value="project"> Project</label>
+          </div>
+          <p class="hint" id="scope-hint">Global makes skills available across your projects.</p>
+        </fieldset>
+        <fieldset id="target-agents">
+          <legend>Target agents <span>(optional)</span></legend>
+          <div class="choices">$agent_choices</div>
+          <p class="hint">Leave blank to choose agents in the CLI.</p>
+        </fieldset>
+        <label class="command-label" for="install-command">Terminal commands</label>
+        <textarea id="install-command" rows="5" readonly spellcheck="false" placeholder="Select skills to generate commands"></textarea>
+        <p class="hint" id="mixed-repos" hidden>Run each repository’s command separately.</p>
+        <div class="builder-actions">
+          <button id="copy-commands" class="button primary" type="button" disabled>Copy commands</button>
+          <button id="copy-link" class="button secondary" type="button" disabled>Copy link</button>
+        </div>
+        <p class="copy-status" id="copy-status" role="status"></p>
+        <a class="cli-link" href="https://github.com/vercel-labs/skills">About the skills CLI <span aria-hidden="true">↗</span></a>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="frame">
+      <span>Cairn Skills <span class="footer-dot" aria-hidden="true">·</span> MIT-licensed catalog</span>
+      <a href="https://github.com/layatai/cairn-skills">Source on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
+</body>
+</html>

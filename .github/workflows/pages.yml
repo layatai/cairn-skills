@@ -1,0 +1,56 @@
+name: Pages catalog
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master, feat/catalog-foundation]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test Pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install catalog and browser test dependencies
+        run: python -m pip install --no-cache-dir -r requirements-catalog.txt -r requirements-pages-test.txt
+      - run: python scripts/catalog.py check
+      - run: python scripts/build_pages.py
+      - name: Test under /cairn-skills/ in Chrome
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: python -m unittest discover -s tests/browser -v
+      - name: Upload Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: build/cairn-skills
+
+  deploy:
+    name: Deploy Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: cairn-skills-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
